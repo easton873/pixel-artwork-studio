@@ -14,6 +14,7 @@ No build step and no dependencies. Your work is autosaved in the browser and nev
 - Import: project files, PNG, JPEG, WebP, BMP, animated GIF, palettes (drag and drop or paste)
 - Export: PNG, animated GIF, sprite sheet, SVG; save and reopen `.pxl` projects
 - Mouse, keyboard (press `?`) and touch
+- A minimal view on phones: full-screen canvas with a few tools, and the rest one tap away
 
 ## Development
 

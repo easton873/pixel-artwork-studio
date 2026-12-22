@@ -5,6 +5,7 @@ import { TOOLS, setTool, setSpace, busy } from './tools.js';
 import { initColorPanel, renderPalette, addSwatch, swapColors } from './color-panel.js';
 import * as edit from './edit.js';
 import * as files from './files.js';
+import { initMobile } from './mobile.js';
 import { ask, isOpen, toast } from './dialogs.js';
 
 const $ = (id) => document.getElementById(id);
@@ -321,8 +322,8 @@ function renderAll() {
   renderStatus();
   $('fps').value = state.doc.fps;
   $('playBtn').textContent = view.playing ? '■' : '▶';
-  document.querySelector('[data-action="undo"]').disabled = !state.history.past.length;
-  document.querySelector('[data-action="redo"]').disabled = !state.history.future.length;
+  for (const b of document.querySelectorAll('[data-action="undo"]')) b.disabled = !state.history.past.length;
+  for (const b of document.querySelectorAll('[data-action="redo"]')) b.disabled = !state.history.future.length;
 }
 
 // ---- Autosave ----
@@ -512,6 +513,7 @@ window.addEventListener('blur', () => setSpace(false));
 // ---- Start ----
 
 initColorPanel();
+initMobile();
 try {
   await files.restore();
 } catch (err) {

@@ -104,6 +104,12 @@ function constrain([x0, y0], [x, y]) {
   return [x0 + size * (Math.sign(dx) || 1), y0 + size * (Math.sign(dy) || 1)];
 }
 
+function discard() {
+  edit.undo();
+  state.history.future.pop();
+  emit();
+}
+
 function startGesture(event) {
   const start = toPixel(event);
   const [x, y] = start;
@@ -160,7 +166,7 @@ function startGesture(event) {
         if (!moved) state.history.past.pop();
         emit();
       },
-      cancel: () => edit.undo(),
+      cancel: discard,
     };
   }
 
@@ -205,7 +211,7 @@ function startGesture(event) {
         emit('pixels');
       },
       end: paint.finish,
-      cancel: () => edit.undo(),
+      cancel: discard,
     };
   }
 
@@ -225,7 +231,7 @@ function startGesture(event) {
     emit('pixels');
   };
   shape(event);
-  return { move: shape, end: paint.finish, cancel: () => edit.undo() };
+  return { move: shape, end: paint.finish, cancel: discard };
 }
 
 function selectGesture([x, y]) {
