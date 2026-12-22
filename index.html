@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="description" content="A free pixel art editor in your browser, with layers, animation, and PNG, GIF and SVG export.">
+  <title>Pixel Art Studio</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/ui/app.js"></script>
+</head>
+<body>
+  <header id="topbar">
+    <h1><img src="assets/favicon.svg" alt="" width="20" height="20"><span>Pixel Art Studio</span></h1>
+    <nav>
+      <button data-action="new" title="New canvas (Alt+N)">New</button>
+      <button data-action="open" title="Open a project, image or palette (Ctrl+O)">Import</button>
+      <button data-action="save" title="Download project file (Ctrl+S)">Save</button>
+      <button data-action="export" title="Export image (Ctrl+E)">Export</button>
+      <button data-action="canvas" title="Resize, scale, flip and rotate">Canvas</button>
+    </nav>
+    <nav>
+      <button data-action="undo" title="Undo (Ctrl+Z)">↶</button>
+      <button data-action="redo" title="Redo (Ctrl+Y)">↷</button>
+      <button data-toggle="grid" title="Pixel grid (#)">Grid</button>
+      <button data-toggle="tile" title="Tiled preview (T)">Tile</button>
+      <button data-action="zoomOut" title="Zoom out (-)">−</button>
+      <button data-action="fit" title="Fit to window (0)" id="zoomLabel">100%</button>
+      <button data-action="zoomIn" title="Zoom in (+)">+</button>
+      <button data-action="help" title="Keyboard shortcuts (?)">?</button>
+    </nav>
+  </header>
+
+  <aside id="toolbar" aria-label="Tools"></aside>
+
+  <main id="stage">
+    <div id="options">
+      <label data-for="pencil eraser line rect ellipse">Size <input id="brushSize" type="range" min="1" max="32" value="1"><output id="brushSizeOut">1</output></label>
+      <label data-for="pencil eraser line rect ellipse" class="check"><input id="brushRound" type="checkbox" checked> Round</label>
+      <label data-for="pencil" class="check"><input id="pixelPerfect" type="checkbox"> Pixel-perfect</label>
+      <label data-for="rect ellipse" class="check"><input id="filled" type="checkbox"> Filled</label>
+      <label data-for="fill" class="check"><input id="contiguous" type="checkbox" checked> Contiguous</label>
+      <label data-for="pencil eraser line rect ellipse fill" class="check"><input id="mirrorX" type="checkbox"> Mirror ↔</label>
+      <label data-for="pencil eraser line rect ellipse fill" class="check"><input id="mirrorY" type="checkbox"> Mirror ↕</label>
+      <span data-for="select">
+        <button data-action="copy">Copy</button>
+        <button data-action="cut">Cut</button>
+        <button data-action="paste">Paste</button>
+        <button data-action="delete">Delete</button>
+        <button data-action="crop">Crop to selection</button>
+        <button data-action="deselect">Deselect</button>
+      </span>
+      <span data-for="move" class="hint">Drag to move the layer. Hold Alt to wrap around the edges.</span>
+    </div>
+    <div id="viewport"><canvas id="canvas" aria-label="Drawing canvas"></canvas></div>
+    <div id="status"><span id="statusPos"></span><span id="statusSize"></span><span id="statusSave"></span></div>
+  </main>
+
+  <aside id="panel">
+    <section>
+      <h2>Color</h2>
+      <div id="sv"><div id="svDot"></div></div>
+      <input id="hue" type="range" min="0" max="359" aria-label="Hue">
+      <input id="alpha" type="range" min="0" max="255" aria-label="Opacity">
+      <div class="row">
+        <button id="primary" class="well" title="Primary color (left click)"></button>
+        <button id="secondary" class="well" title="Secondary color (right click)"></button>
+        <button data-action="swap" title="Swap colors (X)">⇄</button>
+        <input id="hex" type="text" spellcheck="false" maxlength="9" aria-label="Hex color">
+      </div>
+      <div id="recent" class="swatches" aria-label="Recent colors"></div>
+    </section>
+    <section>
+      <h2>Palette</h2>
+      <div class="row">
+        <select id="paletteSelect" aria-label="Load a preset palette"></select>
+        <button data-action="addSwatch" title="Add primary color to palette">+</button>
+        <button data-action="exportPalette" title="Download palette (.gpl)">⤓</button>
+      </div>
+      <div id="palette" class="swatches"></div>
+      <p class="hint">Right-click: secondary. Shift-click: remove.</p>
+    </section>
+    <section>
+      <h2>Layers</h2>
+      <div class="row">
+        <button data-action="layerAdd" title="New layer">+</button>
+        <button data-action="layerDup" title="Duplicate layer">⧉</button>
+        <button data-action="layerUp" title="Move up">↑</button>
+        <button data-action="layerDown" title="Move down">↓</button>
+        <button data-action="layerMerge" title="Merge down">⤵</button>
+        <button data-action="layerDel" title="Delete layer">✕</button>
+      </div>
+      <ul id="layers"></ul>
+      <label>Opacity <input id="layerOpacity" type="range" min="0" max="100"></label>
+    </section>
+  </aside>
+
+  <footer id="timeline">
+    <div class="controls">
+      <button data-action="play" id="playBtn" title="Play / stop (Enter)">▶</button>
+      <label>FPS <input id="fps" type="number" min="1" max="60"></label>
+      <label class="check"><input id="onion" type="checkbox"> Onion skin</label>
+      <button data-action="frameAdd" title="New frame">+</button>
+      <button data-action="frameDup" title="Duplicate frame">⧉</button>
+      <button data-action="frameLeft" title="Move frame left">←</button>
+      <button data-action="frameRight" title="Move frame right">→</button>
+      <button data-action="frameDel" title="Delete frame">✕</button>
+    </div>
+    <div id="frames"></div>
+    <canvas id="preview" title="Preview at current FPS"></canvas>
+  </footer>
+
+  <input id="fileInput" type="file" hidden accept=".pxl,.json,.gpl,.hex,.txt,image/*">
+  <dialog id="dialog"></dialog>
+  <div id="toast" role="status"></div>
+  <noscript>Pixel Art Studio needs JavaScript.</noscript>
+</body>
+</html>
