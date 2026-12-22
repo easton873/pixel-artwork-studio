@@ -25,6 +25,9 @@ export const state = {
     grid: true,
     tile: false,
     onion: false,
+    moveAllLayers: true,
+    moveAllFrames: true,
+    moveWrap: true,
   },
 };
 

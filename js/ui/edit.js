@@ -1,7 +1,7 @@
 // Document-changing operations shared by the tools and the menus.
 
 import * as raster from '../core/raster.js';
-import { editCel } from '../core/doc.js';
+import { editCel, shiftPixels, snapshot } from '../core/doc.js';
 import { state, emit, activeLayer, activeCel } from './state.js';
 
 export function clampIndices() {
@@ -123,16 +123,25 @@ export function moveFloating(x, y) {
   emit('pixels');
 }
 
+// Which cels the move tool affects, according to its options.
+export function moveScope() {
+  const { moveAllLayers, moveAllFrames } = state.options;
+  return {
+    layers: moveAllLayers ? state.doc.layers.map((l) => l.id) : [activeLayer().id],
+    frames: moveAllFrames ? state.doc.frames.map((_, i) => i) : [state.frame],
+  };
+}
+
+// Shift by a step: the selection if there is one, else what the move tool is set
+// to, else (with other tools) the active layer.
 export function nudge(dx, dy) {
   if (state.selection) {
     liftSelection();
     moveFloating(state.floating.x + dx, state.floating.y + dy);
-  } else {
-    change((doc) => {
-      const { width: w, height: h } = doc;
-      const buf = activeCel();
-      doc.frames[state.frame].cels[activeLayer().id] =
-        raster.blit(raster.createBuffer(w, h), w, h, buf, w, h, dx, dy);
-    });
+    return;
   }
+  const scope = state.tool === 'move'
+    ? { ...moveScope(), wrap: state.options.moveWrap }
+    : { layers: [activeLayer().id], frames: [state.frame], wrap: false };
+  change((doc) => shiftPixels(doc, snapshot(doc), dx, dy, scope));
 }

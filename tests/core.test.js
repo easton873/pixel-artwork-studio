@@ -43,6 +43,19 @@ test('rotation swaps size and four turns are the identity', () => {
   assert.deepEqual(doc.frames[0].cels[id], before);
 });
 
+test('shifting moves every chosen cel, with or without wrap', () => {
+  const doc = docs.createDoc(3, 1);
+  docs.addLayer(doc, 1);
+  docs.duplicateFrame(doc, 0);
+  const layers = doc.layers.map((l) => l.id);
+  for (const f of doc.frames) for (const id of layers) raster.setPixel(f.cels[id], 3, 2, 0, RED);
+  const before = docs.snapshot(doc);
+  docs.shiftPixels(doc, before, 1, 0, { frames: [0, 1], layers, wrap: true });
+  for (const f of doc.frames) for (const id of layers) assert.deepEqual(raster.getPixel(f.cels[id], 3, 0, 0), RED);
+  docs.shiftPixels(doc, before, 1, 0, { frames: [0], layers: [layers[0]], wrap: false });
+  assert.ok(doc.frames[0].cels[layers[0]].every((v) => v === 0));
+});
+
 test('canvas resize keeps content at the anchor', () => {
   const doc = docs.createDoc(2, 2);
   const id = doc.layers[0].id;

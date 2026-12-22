@@ -50,7 +50,16 @@
         <button data-action="crop">Crop to selection</button>
         <button data-action="deselect">Deselect</button>
       </span>
-      <span data-for="move" class="hint">Drag to move the layer. Hold Alt to wrap around the edges.</span>
+      <span data-for="move">
+        <button data-action="shiftLeft" title="Shift left 1 px (←)" aria-label="Shift left">←</button>
+        <button data-action="shiftUp" title="Shift up 1 px (↑)" aria-label="Shift up">↑</button>
+        <button data-action="shiftDown" title="Shift down 1 px (↓)" aria-label="Shift down">↓</button>
+        <button data-action="shiftRight" title="Shift right 1 px (→)" aria-label="Shift right">→</button>
+      </span>
+      <label data-for="move" class="check"><input id="moveAllLayers" type="checkbox"> All layers</label>
+      <label data-for="move" class="check"><input id="moveAllFrames" type="checkbox"> All frames</label>
+      <label data-for="move" class="check" title="Pixels pushed off one edge come back on the other"><input id="moveWrap" type="checkbox"> Wrap around</label>
+      <span data-for="move" class="hint">Or drag on the canvas.</span>
     </div>
     <div id="viewport"><canvas id="canvas" aria-label="Drawing canvas"></canvas></div>
     <div id="status"><span id="statusPos"></span><span id="statusSize"></span><span id="statusSave"></span></div>
