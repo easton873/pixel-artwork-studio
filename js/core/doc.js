@@ -112,6 +112,21 @@ function mapCels(doc, fn) {
   }
 }
 
+// Offset the pixels of the given frames and layers by (dx, dy), reading from
+// `source` (which may be a snapshot of `doc`). With `wrap`, pixels pushed off
+// one edge come back on the opposite one; otherwise they are lost.
+export function shiftPixels(doc, source, dx, dy, { frames, layers, wrap }) {
+  const { width: w, height: h } = doc;
+  for (const i of frames) {
+    for (const id of layers) {
+      const buf = source.frames[i].cels[id];
+      doc.frames[i].cels[id] = wrap
+        ? raster.shiftWrap(buf, w, h, dx, dy)
+        : raster.blit(raster.createBuffer(w, h), w, h, buf, w, h, dx, dy);
+    }
+  }
+}
+
 // anchorX/anchorY: 0 = left/top, 0.5 = center, 1 = right/bottom.
 export function resizeCanvas(doc, width, height, anchorX = 0, anchorY = 0) {
   const ox = Math.floor((width - doc.width) * anchorX);

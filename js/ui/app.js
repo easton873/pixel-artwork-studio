@@ -77,7 +77,7 @@ function helpDialog() {
     ['Right click', 'Paint with secondary color'], ['Shift + drag', 'Straight lines, squares, circles'],
     ['Space + drag', 'Pan'], ['Wheel / pinch', 'Zoom'], ['+  −  0', 'Zoom in, out, fit'],
     ['Ctrl+Z / Ctrl+Y', 'Undo / redo'], ['Ctrl+C / X / V', 'Copy / cut / paste'],
-    ['Ctrl+A / Esc', 'Select all / deselect'], ['Arrows', 'Nudge selection or layer'],
+    ['Ctrl+A / Esc', 'Select all / deselect'], ['Arrows', 'Shift 1 px (selection, or what Move is set to)'],
     [',  .', 'Previous / next frame'], ['Enter', 'Play animation'], ['#  T', 'Grid / tiled preview'],
   ];
   ask('Keyboard shortcuts', `<table>${rows.map(([k, d]) => `<tr><td><b>${k}</b></td><td>${d}</td></tr>`).join('')}</table>`, null);
@@ -199,6 +199,10 @@ const actions = {
     state.layer--;
   }),
   layerDel: () => change((doc) => docs.removeLayer(doc, state.layer)),
+  shiftLeft: () => edit.nudge(-1, 0),
+  shiftRight: () => edit.nudge(1, 0),
+  shiftUp: () => edit.nudge(0, -1),
+  shiftDown: () => edit.nudge(0, 1),
   play,
   frameAdd: () => addFrame(false),
   frameDup: () => addFrame(true),
@@ -373,7 +377,7 @@ for (const tool of TOOLS) {
   $('toolbar').append(button);
 }
 
-for (const id of ['brushRound', 'pixelPerfect', 'filled', 'contiguous', 'mirrorX', 'mirrorY', 'onion']) {
+for (const id of ['brushRound', 'pixelPerfect', 'filled', 'contiguous', 'mirrorX', 'mirrorY', 'onion', 'moveAllLayers', 'moveAllFrames', 'moveWrap']) {
   $(id).checked = state.options[id];
   $(id).addEventListener('change', (e) => {
     state.options[id] = e.target.checked;

@@ -1,7 +1,7 @@
 // Pointer handling for every tool, plus panning and pinch zoom.
 
 import * as raster from '../core/raster.js';
-import { composite, editCel } from '../core/doc.js';
+import { composite, editCel, shiftPixels, snapshot } from '../core/doc.js';
 import { state, emit, activeLayer } from './state.js';
 import { view, draw, toPixel, zoomBy } from './view.js';
 import * as edit from './edit.js';
@@ -17,7 +17,7 @@ export const TOOLS = [
   { id: 'rect', name: 'Rectangle', key: 'r', icon: svg('<rect x="4" y="6" width="16" height="12"/>') },
   { id: 'ellipse', name: 'Ellipse', key: 'o', icon: svg('<ellipse cx="12" cy="12" rx="9" ry="7"/>') },
   { id: 'select', name: 'Select and move', key: 'm', icon: svg('<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 3"/>') },
-  { id: 'move', name: 'Move layer', key: 'v', icon: svg('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>') },
+  { id: 'move', name: 'Move pixels', key: 'v', icon: svg('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>') },
   { id: 'hand', name: 'Pan', key: 'h', icon: svg('<path d="M8 12V5a1.5 1.5 0 013 0v5V4a1.5 1.5 0 013 0v6V5.500a1.5 1.5 0 013 0V13q2-4 4-2l-4 8q-2 3-6 3t-6-4l-2-6q2-2 4 2z"/>') },
 ];
 
@@ -131,29 +131,33 @@ function startGesture(event) {
 
   if (tool === 'select') return selectGesture(start);
 
-  if (!activeLayer().visible) {
+  if (!activeLayer().visible && !(tool === 'move' && state.options.moveAllLayers)) {
     emit('hidden-layer');
     return null;
   }
 
   if (tool === 'move') {
     edit.commitFloating();
+    state.selection = null;
     state.history.record(state.doc);
-    const id = activeLayer().id;
-    const original = state.doc.frames[state.frame].cels[id];
+    const before = snapshot(state.doc);
+    const scope = edit.moveScope();
+    let last = '';
+    let moved = false;
     return {
       move(e) {
         const [nx, ny] = toPixel(e);
-        const dx = nx - x;
-        const dy = ny - y;
-        state.doc.frames[state.frame].cels[id] = e.altKey
-          ? raster.shiftWrap(original, width, height, dx, dy)
-          : raster.blit(raster.createBuffer(width, height), width, height, original, width, height, dx, dy);
+        // Alt temporarily flips the wrap option.
+        const wrap = state.options.moveWrap !== e.altKey;
+        const key = `${nx},${ny},${wrap}`;
+        if (key === last) return;
+        last = key;
+        moved = nx !== x || ny !== y;
+        shiftPixels(state.doc, before, nx - x, ny - y, { ...scope, wrap });
         emit('pixels');
       },
       end() {
-        const now = state.doc.frames[state.frame].cels[id];
-        if (now === original || now.every((v, i) => v === original[i])) state.history.past.pop();
+        if (!moved) state.history.past.pop();
         emit();
       },
       cancel: () => edit.undo(),
