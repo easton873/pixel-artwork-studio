@@ -53,7 +53,7 @@ h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 #stage { grid-area: stage; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 #options { display: flex; flex: none; gap: 14px; align-items: center; padding: 0 10px; height: 40px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; border-bottom: 1px solid var(--line); }
 #options label { display: flex; align-items: center; gap: 6px; }
-#options [data-for][hidden] { display: none; }
+#options [data-for][hidden] { display: none !important; }
 #options span[data-for="select"], #options span[data-for="move"]:not(.hint) { display: flex; gap: 4px; }
 #options > * { flex: none; }
 #brushSizeOut { min-width: 2ch; }
@@ -123,3 +123,49 @@ dialog button.primary { background: var(--accent); border-color: var(--accent); 
   #timeline .controls { max-width: 140px; }
   #preview { display: none; }
 }
+
+/* ---- Minimal mobile view (see js/ui/mobile.js) ---- */
+#mobileTop, #mobileBar, #useFull { display: none; }
+[hidden]#useMobile, #scrim[hidden], #sheet[hidden] { display: none; }
+
+body.mobile { grid-template: "mtop" auto "stage" minmax(0, 1fr) "mbar" auto / minmax(0, 1fr); height: 100dvh; }
+body.mobile > #topbar, body.mobile > #toolbar, body.mobile > #panel, body.mobile > #timeline,
+body.mobile #stage > #options, body.mobile #status { display: none; }
+body.mobile button { touch-action: manipulation; }
+
+body.mobile #mobileTop { grid-area: mtop; display: flex; gap: 8px; padding: max(6px, env(safe-area-inset-top)) 10px 6px; background: var(--panel); }
+#mobileTop button { min-width: 48px; height: 40px; font-size: 17px; }
+#mobileTop .end { margin-left: auto; font-size: 13px; }
+
+body.mobile #mobileBar { grid-area: mbar; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); background: var(--panel); }
+#mobilePalette { display: flex; gap: 6px; overflow-x: auto; padding: 3px; }
+#mobilePalette button { flex: none; width: 32px; height: 32px; padding: 0; }
+#mobilePalette button[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 1px; }
+#mobilePalette button, #mobilePalette button[aria-pressed="true"] { background-color: transparent; background-image: linear-gradient(var(--c), var(--c)), repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%); background-size: 100% 100%, 10px 10px; }
+#mobileBar .buttons, #quickTools { display: flex; gap: 4px; align-items: center; justify-content: space-between; }
+#quickTools { flex: 4; }
+#mobileBar .buttons button { flex: 1; min-width: 0; height: 44px; padding: 0 2px; font-size: 12px; }
+#mobileBar .buttons .well { flex: none; width: 44px; }
+#quickTools svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+
+#scrim { position: fixed; inset: 0; z-index: 3; }
+#sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; max-height: 65dvh; background: var(--panel); border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / .5); padding-bottom: env(safe-area-inset-bottom); }
+#sheet > header { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--line); }
+#sheetBody { overflow-y: auto; overscroll-behavior: contain; }
+#sheetBody button { min-height: 40px; min-width: 40px; }
+#sheetBody section { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+#sheetBody #toolbar { flex-direction: row; flex-wrap: wrap; border: 0; padding: 12px; }
+#sheetBody #toolbar button { width: 48px; height: 48px; }
+#sheetBody #options { flex-wrap: wrap; height: auto; white-space: normal; padding: 0 12px 12px; border: 0; overflow: visible; }
+#sheetBody #options span[data-for]:not(.hint) { flex-wrap: wrap; }
+#sheetBody .swatches button { min-width: 0; min-height: 0; }
+#sheetBody #timeline { flex-direction: column; align-items: stretch; border: 0; padding: 12px; }
+#sheetBody #timeline .controls { max-width: none; }
+#sheetBody #frames { flex: none; }
+#sheetBody #preview { display: none; }
+#sheetBody #fileNav, #sheetBody #viewNav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; margin: 0; }
+#sheetBody #viewNav [data-action="undo"], #sheetBody #viewNav [data-action="redo"], #sheetBody #viewNav [data-action="fit"] { display: none; }
+body.mobile #useFull { display: inline-block; }
+body.mobile #toast { bottom: 140px; z-index: 6; white-space: nowrap; }
+body.mobile button { -webkit-tap-highlight-color: transparent; }
+#sheetBody #colorSection h2, #sheetBody #layersSection h2 { display: none; }

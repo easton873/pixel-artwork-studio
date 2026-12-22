@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="description" content="A free pixel art editor in your browser, with layers, animation, and PNG, GIF and SVG export.">
   <title>Pixel Art Studio</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -12,14 +12,14 @@
 <body>
   <header id="topbar">
     <h1><img src="assets/favicon.svg" alt="" width="20" height="20"><span>Pixel Art Studio</span></h1>
-    <nav>
+    <nav id="fileNav">
       <button data-action="new" title="New canvas (Alt+N)">New</button>
       <button data-action="open" title="Open a project, image or palette (Ctrl+O)">Import</button>
       <button data-action="save" title="Download project file (Ctrl+S)">Save</button>
       <button data-action="export" title="Export image (Ctrl+E)">Export</button>
       <button data-action="canvas" title="Resize, scale, flip and rotate">Canvas</button>
     </nav>
-    <nav>
+    <nav id="viewNav">
       <button data-action="undo" title="Undo (Ctrl+Z)">↶</button>
       <button data-action="redo" title="Redo (Ctrl+Y)">↷</button>
       <button data-toggle="grid" title="Pixel grid (#)">Grid</button>
@@ -27,7 +27,9 @@
       <button data-action="zoomOut" title="Zoom out (-)">−</button>
       <button data-action="fit" title="Fit to window (0)" id="zoomLabel">100%</button>
       <button data-action="zoomIn" title="Zoom in (+)">+</button>
-      <button data-action="help" title="Keyboard shortcuts (?)">?</button>
+      <button data-action="help" id="help" title="Keyboard shortcuts (?)">?</button>
+      <button id="useFull" type="button">Full editor</button>
+      <button id="useMobile" type="button" hidden>Mobile view</button>
     </nav>
   </header>
 
@@ -66,7 +68,7 @@
   </main>
 
   <aside id="panel">
-    <section>
+    <section id="colorSection">
       <h2>Color</h2>
       <div id="sv"><div id="svDot"></div></div>
       <input id="hue" type="range" min="0" max="359" aria-label="Hue">
@@ -79,7 +81,7 @@
       </div>
       <div id="recent" class="swatches" aria-label="Recent colors"></div>
     </section>
-    <section>
+    <section id="paletteSection">
       <h2>Palette</h2>
       <div class="row">
         <select id="paletteSelect" aria-label="Load a preset palette"></select>
@@ -89,7 +91,7 @@
       <div id="palette" class="swatches"></div>
       <p class="hint">Right-click: secondary. Shift-click: remove.</p>
     </section>
-    <section>
+    <section id="layersSection">
       <h2>Layers</h2>
       <div class="row">
         <button data-action="layerAdd" title="New layer">+</button>
@@ -118,6 +120,28 @@
     <div id="frames"></div>
     <canvas id="preview" title="Preview at current FPS"></canvas>
   </footer>
+
+  <div id="mobileTop">
+    <button data-action="undo" aria-label="Undo">↶</button>
+    <button data-action="redo" aria-label="Redo">↷</button>
+    <button data-action="fit" class="end">Fit</button>
+    <button data-sheet="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+  <div id="mobileBar">
+    <div id="mobilePalette" aria-label="Palette"></div>
+    <div class="buttons">
+      <div id="quickTools"></div>
+      <button data-sheet="color" id="mobileColor" class="well" aria-label="Color" aria-expanded="false"></button>
+      <button data-sheet="tools" aria-expanded="false">More</button>
+      <button data-sheet="layers" aria-expanded="false">Layers</button>
+      <button data-sheet="frames" aria-expanded="false">Frames</button>
+    </div>
+  </div>
+  <div id="scrim" hidden></div>
+  <div id="sheet" role="dialog" aria-labelledby="sheetTitle" hidden>
+    <header><h2 id="sheetTitle"></h2><button id="sheetClose" aria-label="Close">✕</button></header>
+    <div id="sheetBody"></div>
+  </div>
 
   <input id="fileInput" type="file" hidden accept=".pxl,.json,.gpl,.hex,.txt,image/*">
   <dialog id="dialog"></dialog>
